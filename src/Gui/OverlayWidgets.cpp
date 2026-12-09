@@ -1578,8 +1578,24 @@ void OverlayTabWidget::clearStyleSheet()
     setStyleSheet(QString());
 }
 
+void OverlayTabWidget::resetStyledProperties()
+{
+    // Only Classic (no app-wide qss) needs resets: its token declarations resolve to
+    // empty and Qt drops them; themes own these qproperties and restore them on change.
+    if (!qApp->styleSheet().isEmpty()) {
+        return;
+    }
+    setEffectColor(OverlayGraphicsEffect::defaultColor());
+    for (auto* editor : findChildren<Gui::PropertyEditor::PropertyEditor*>()) {
+        editor->setItemBackground(QBrush(Qt::transparent));
+        editor->setGroupBackground(QBrush());
+        editor->setGroupTextColor(QColor());
+    }
+}
+
 void OverlayTabWidget::refreshStyleSheet()
 {
+    resetStyledProperties();
     QString stylesheet = OverlayManager::instance()->getStyleSheet();
     auto applyStyleSheet = [](QWidget* w, const QString& s) {
         if (w->styleSheet() != s) {
@@ -2825,7 +2841,7 @@ OverlayGraphicsEffect::OverlayGraphicsEffect(QObject* parent)
     , _enabled(false)
     , _size(1, 1)
     , _blurRadius(2.0f)
-    , _color(0, 0, 0, 80)
+    , _color(defaultColor())
 {}
 
 QT_BEGIN_NAMESPACE

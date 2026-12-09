@@ -587,6 +587,10 @@ public:
         if (refreshStyle) {
             OverlayStyleSheet::instance()->update();
             updateStyle = true;
+            // setOverlayMode() skips hidden or collapsed tab widgets; refresh them directly
+            for (auto o : _overlayInfos) {
+                o->tabWidget->refreshStyleSheet();
+            }
         }
 
         if (widget) {
