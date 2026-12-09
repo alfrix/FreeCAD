@@ -623,7 +623,12 @@ void Gui::PropertyEditor::PropertyEditor::drawRow(
 ) const
 {
     // render background also for non alternate rows based on the `itemBackground` property.
-    painter->fillRect(options.rect, itemBackground());
+    QBrush background = itemBackground();
+    if (background.color().alpha() == 0) {
+        // Classic resolves the overlay token to empty; keep rows opaque via the palette
+        background = QBrush(palette().color(QPalette::Base));
+    }
+    painter->fillRect(options.rect, background);
 
     QTreeView::drawRow(painter, options, index);
 }
